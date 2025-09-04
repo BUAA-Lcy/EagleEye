@@ -1,0 +1,82 @@
+# 忽略视频文件
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+*.flv
+
+# 忽略模型文件
+*.pt
+*.pth
+*.onnx
+*.h5
+*.pb
+*.tflite
+
+# 忽略数据文件
+*.csv
+*.json
+*.xml
+*.txt
+*.log
+
+# 忽略Python缓存文件
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+PYTHONPATH
+
+# 忽略IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 忽略系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 忽略环境文件
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# 忽略输出文件
+output/
+results/
+logs/
+checkpoints/
+
+# 忽略临时文件
+*.tmp
+*.temp
+*.bak
+*.backup
