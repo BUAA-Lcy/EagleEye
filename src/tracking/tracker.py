@@ -4,8 +4,8 @@ from collections import defaultdict
 
 class PlayerTracker:
     """
-    足球运动员追踪器类
-    使用多目标追踪算法追踪足球场上的运动员
+    移动物体追踪器类
+    使用多目标追踪算法追踪足球场上的移动物体（包括人员、球、动物等）
     """
     
     def __init__(self, max_disappeared=30, min_distance=50):
@@ -56,7 +56,7 @@ class PlayerTracker:
         更新追踪状态
         
         Args:
-            detections: 检测结果列表，每个元素为 [x, y, w, h, confidence, class_id]
+            detections: 检测结果列表，每个元素为 [x, y, w, h, confidence, team_id, class_name]
             
         Returns:
             tracks: 追踪结果字典，格式为 {object_id: (x, y, w, h, team_id)}
@@ -81,12 +81,18 @@ class PlayerTracker:
         
         # 计算每个检测框的中心点
         for detection in detections:
-            x, y, w, h, _, class_id = detection
+            # 兼容新旧格式
+            if len(detection) >= 7:  # 新格式: [x, y, w, h, confidence, team_id, class_name]
+                x, y, w, h, _, team_id, class_name = detection[:7]
+            else:  # 旧格式: [x, y, w, h, confidence, team_id]
+                x, y, w, h, _, team_id = detection
+                class_name = 'unknown'
+            
             cx = int(x + w / 2.0)
             cy = int(y + h / 2.0)
             centroids.append((cx, cy))
             bboxes.append((x, y, w, h))
-            team_ids.append(class_id)
+            team_ids.append(team_id)
         
         # 如果当前没有追踪任何对象，则注册所有检测到的对象
         if len(self.objects) == 0:

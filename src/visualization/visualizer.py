@@ -7,7 +7,7 @@ class Visualizer:
     负责将原始视频和俯视图可视化显示
     """
     
-    def __init__(self, window_name="EagleEye", window_width=1600, window_height=800):
+    def __init__(self, window_name="EagleEye", window_width=1920, window_height=1080):
         """
         初始化可视化器
         
@@ -72,34 +72,11 @@ class Visualizer:
                 resized_top_view_width = half_width
                 resized_top_view_height = int(half_width / top_view_aspect_ratio)
         
-        # 调整大小
-        resized_original = cv2.resize(original_frame, (resized_original_width, resized_original_height))
+        # 调整大小（创建副本以避免修改原始帧）
+        resized_original = cv2.resize(original_frame.copy(), (resized_original_width, resized_original_height))
         resized_top_view = cv2.resize(top_view_frame, (resized_top_view_width, resized_top_view_height))
         
-        # 如果有追踪结果，在原始帧上绘制边界框
-        if tracks is not None:
-            # 计算缩放比例
-            scale_x = resized_original_width / original_width
-            scale_y = resized_original_height / original_height
-            
-            # 绘制边界框和ID
-            for object_id, (x, y, w, h, team_id) in tracks.items():
-                # 计算缩放后的坐标
-                scaled_x = int(x * scale_x)
-                scaled_y = int(y * scale_y)
-                scaled_w = int(w * scale_x)
-                scaled_h = int(h * scale_y)
-                
-                # 根据队伍ID选择颜色
-                color = (0, 0, 255) if team_id == 0 else (255, 0, 0)  # 红队或蓝队
-                
-                # 绘制边界框
-                cv2.rectangle(resized_original, (scaled_x, scaled_y), 
-                              (scaled_x + scaled_w, scaled_y + scaled_h), color, 2)
-                
-                # 绘制ID
-                cv2.putText(resized_original, str(object_id), (scaled_x, scaled_y - 10),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+        # 不再显示追踪ID，只使用YOLO自带的标注
         
         # 如果有轨迹数据，在俯视图上绘制轨迹
         if trajectories is not None:
@@ -108,7 +85,7 @@ class Visualizer:
                     # 获取队伍ID
                     team_id = tracks[object_id][4]
                     # 根据队伍ID选择颜色
-                    color = (0, 0, 255) if team_id == 0 else (255, 0, 0)  # 红队或蓝队
+                    color = (0, 255, 0) if team_id == 0 else (255, 255, 255)  # 绿队或白队
                     
                     # 绘制轨迹线
                     if len(trajectory) > 1:
@@ -150,10 +127,10 @@ class Visualizer:
         # 绘制分隔线
         cv2.line(self.display_image, (half_width, 0), (half_width, self.window_height), (200, 200, 200), 2)
         
-        # 添加标题
-        cv2.putText(self.display_image, "原始视频", (half_width // 2 - 50, 30),
+        # 添加标题（使用英文避免编码问题）
+        cv2.putText(self.display_image, "Original Video", (half_width // 2 - 80, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
-        cv2.putText(self.display_image, "俯视图", (half_width + half_width // 2 - 50, 30),
+        cv2.putText(self.display_image, "Top View", (half_width + half_width // 2 - 60, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
         
         # 显示图像

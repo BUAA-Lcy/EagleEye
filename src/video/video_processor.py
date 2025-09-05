@@ -28,6 +28,7 @@ class VideoProcessor:
         self.frame_height = 0
         self.total_frames = 0
         self.current_frame_idx = 0
+        self.input_fourcc = ""
     
     def open(self):
         """
@@ -52,6 +53,19 @@ class VideoProcessor:
         self.frame_width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         self.frame_height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         self.total_frames = int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        
+        # 获取输入视频的FOURCC编码信息（若为摄像头可能无效）
+        try:
+            fourcc_int = int(self.cap.get(cv2.CAP_PROP_FOURCC))
+            # 解码为四字符编码
+            self.input_fourcc = "".join([
+                chr((fourcc_int & 0xFF)),
+                chr((fourcc_int >> 8) & 0xFF),
+                chr((fourcc_int >> 16) & 0xFF),
+                chr((fourcc_int >> 24) & 0xFF),
+            ])
+        except Exception:
+            self.input_fourcc = ""
         
         return True
     
@@ -166,7 +180,8 @@ class VideoProcessor:
             'width': self.frame_width,
             'height': self.frame_height,
             'total_frames': self.total_frames,
-            'current_frame': self.current_frame_idx
+            'current_frame': self.current_frame_idx,
+            'fourcc': self.input_fourcc
         }
     
     def set_frame_position(self, frame_idx):
